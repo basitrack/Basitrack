@@ -1,0 +1,8 @@
+{
+  "name": "basitrack",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
+    "start": "node start.mjs"
+  }
+}
