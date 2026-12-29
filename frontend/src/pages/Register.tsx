@@ -159,9 +159,6 @@ const Register: React.FC = () => {
                     <legend className="mb-4 font-medium">{t('register.studentSection')}</legend>
                     <Field
                         label={t('register.nationalId')}
-                        hint={t('common.tenDigits')}
-                        inputMode="numeric"
-                        maxLength={10}
                         dir="ltr"
                         {...field('nationalId')}
                         inputMode="text" maxLength={20}

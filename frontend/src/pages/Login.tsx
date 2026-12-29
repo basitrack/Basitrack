@@ -6,10 +6,18 @@ import ForgotPasswordModal from '../components/ForgotPasswordModal';
 import AuthShell from '../components/AuthShell';
 import { Alert, Button, Field } from '../components/ui';
 
+const ROLES = [
+    { user: 'parent', label: 'Parent', help: 'Sign in with the username you created. New parents: register first.' },
+    { user: 'driver', label: 'Driver', help: 'Sign in with the username your school gave you.' },
+    { user: 'schooladmin', label: 'School admin', help: 'Sign in with the account you set up from your invitation.' },
+    { user: 'owner', label: 'BasiTrack owner', help: 'For BasiTrack staff only.' },
+];
+
 const Login = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [role, setRole] = useState('');
     const [showForgotModal, setShowForgotModal] = useState(false);
     const { login, loading, sessionExpired } = useAuth();
     const { t } = useTranslation();
@@ -53,18 +61,24 @@ const Login = () => {
                 <Link to="/register" className="inline-flex items-center min-h-11 text-sm font-medium text-primary-800 underline-offset-4 hover:underline">{t('auth.registerLink')}</Link>
                 <button type="button" onClick={() => setShowForgotModal(true)} className="min-h-11 text-sm text-slate-700 underline-offset-4 hover:underline">{t('auth.forgotPassword')}</button>
             </div>
-            {import.meta.env.DEV && (
-                <div className="mt-4 border-t border-slate-200 pt-4">
-                    <p className="mb-2 text-sm text-slate-700">Test logins (this computer only). Choose a role, then sign in.</p>
-                    <div className="grid grid-cols-2 gap-2">
-                        {[['owner', 'Owner (all schools)'], ['schooladmin', 'School admin'], ['driver', 'Driver'], ['parent', 'Parent']].map(([user, label]) => (
-                            <button key={user} type="button" onClick={() => { setUsername(user); setPassword('basitrack123'); setError(''); }} className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100">
-                                {label}
-                            </button>
-                        ))}
-                    </div>
+            <div className="mt-4 border-t border-slate-200 pt-4">
+                <p className="mb-2 text-sm font-medium text-slate-700">Who is signing in?</p>
+                <div className="grid grid-cols-2 gap-2">
+                    {ROLES.map((r) => (
+                        <button key={r.user} type="button" aria-pressed={role === r.user}
+                            onClick={() => {
+                                setRole(r.user);
+                                setError('');
+                                // Test credentials are filled in on localhost only, never online
+                                if (import.meta.env.DEV) { setUsername(r.user); setPassword('basitrack123'); }
+                            }}
+                            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium ${role === r.user ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 hover:bg-slate-100'}`}>
+                            {r.label}
+                        </button>
+                    ))}
                 </div>
-            )}
+                {role && <p className="mt-2 text-sm text-slate-700">{ROLES.find((r) => r.user === role)?.help}</p>}
+            </div>
             {showForgotModal && <ForgotPasswordModal onClose={() => setShowForgotModal(false)} />}
         </AuthShell>
     );
