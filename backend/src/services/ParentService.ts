@@ -65,7 +65,7 @@ export class ParentService {
     console.log(`========================================\n`);
     }
 
-    return { studentId: student._id, mockOtp: isDemo ? otpCode : undefined };
+    return { studentId: student._id, mockOtp: isDemo || process.env.SKIP_PARENT_OTP === 'true' ? otpCode : undefined };
   }
 
   static async verifyLinking(schoolId: string | undefined, parentUser: { _id: mongoose.Types.ObjectId; phone?: string }, otp: string, studentId: string, phoneInput?: string) {

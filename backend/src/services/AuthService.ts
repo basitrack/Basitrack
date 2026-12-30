@@ -66,9 +66,10 @@ export class AuthService {
       console.log(`========================================\n`);
     }
 
+    // TESTING ONLY: with SKIP_PARENT_OTP=true the code goes back to the sign-up page instead of by SMS
     return {
       studentId: student._id,
-      mockOtp: process.env.DEMO_MODE === 'true' ? otpCode : undefined
+      mockOtp: process.env.SKIP_PARENT_OTP === 'true' || process.env.DEMO_MODE === 'true' ? otpCode : undefined
     };
   }
 

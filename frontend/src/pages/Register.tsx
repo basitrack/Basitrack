@@ -21,7 +21,6 @@ const Register: React.FC = () => {
     const [step, setStep] = useState<number>(1);
     const [otp, setOtp] = useState<string>('');
     const [studentId, setStudentId] = useState<string | null>(null);
-    const [mockOtp, setMockOtp] = useState<string>('');
 
     const [error, setError] = useState<string>('');
     const { registerRequest, registerVerify, loading } = useAuth();
@@ -63,13 +62,14 @@ const Register: React.FC = () => {
                 formData.dob
             ) as { studentId: string; mockOtp?: string };
 
+            // Server has SMS verification switched off (testing): finish sign-up straight away
+            if (data.mockOtp) {
+                await registerVerify(formData.name, formData.username, formData.email, formData.password, formData.phone, data.mockOtp, data.studentId);
+                return;
+            }
+
             setStudentId(data.studentId);
             setStep(2);
-            
-            if (data.mockOtp) {
-                setMockOtp(data.mockOtp);
-                console.log(`[Dev/Demo] OTP Code: ${data.mockOtp}`);
-            }
         } catch (err: unknown) {
             const apiErr = err as { errorCode?: string; message?: string };
             const errorMessages: Record<string, string> = {
@@ -134,7 +134,7 @@ const Register: React.FC = () => {
                 subtitle={<>{t('register.otpSubtitle')} {t('register.otpSent')} <bdi dir="ltr" className="font-medium text-slate-900">{formData.phone}</bdi></>}
             >
                 <form onSubmit={handleVerifyOTP} className="space-y-5">
-                    <CodeField label={t('common.verificationCode')} value={otp} onChange={setOtp} demoCode={mockOtp} />
+                    <CodeField label={t('common.verificationCode')} value={otp} onChange={setOtp} />
                     {error && <Alert>{error}</Alert>}
                     <Button type="submit" loading={loading} disabled={otp.length !== 6} className="w-full min-h-12">{loading ? t('register.activating') : t('register.confirmAccount')}</Button>
                     <Button variant="ghost" className="w-full" onClick={() => { setStep(1); setError(''); }}>{t('register.editData')}</Button>
